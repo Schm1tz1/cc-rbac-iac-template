@@ -7,7 +7,7 @@ Export live Confluent Cloud / Schema Registry state into Terraform-ready files.
 Merges what used to be schema_tf_importer.sh and accounts_tf_importer.sh into one
 script with two subcommands that share their helper code.
 
-Each subcommand writes into ONE standalone Terraform root per stage - terraform/fat,
+Each subcommand writes into ONE standalone Terraform root per stage - terraform/uat,
 terraform/prod, or terraform/org - each with its own provider.tf/variables.tf and its
 own state (no Terraform workspaces involved). See that directory's README.md. They
 only ever regenerate their own resource files (schemas.tf, or
@@ -112,7 +112,7 @@ Usage:
     --sr-endpoint https://psrc-xxxxx.region.provider.confluent.cloud \
     --api-key <schema-registry-api-key> \
     --api-secret <schema-registry-api-secret> \
-    --out-dir ../terraform/fat
+    --out-dir ../terraform/uat
 
 Every flag above defaults to the matching environment variable
 (SR_CLUSTER_ID, SR_API_URL, SR_API_KEY, SR_API_SECRET) — source your stage's .env file
@@ -122,7 +122,7 @@ Optional flags:
   --include-internal        Include Kafka Streams internal changelog/repartition subjects
   --subject-regex REGEX     Only export subjects matching REGEX
 
-What it generates, under --out-dir (normally terraform/fat or terraform/prod - see that
+What it generates, under --out-dir (normally terraform/uat or terraform/prod - see that
 directory's README.md):
   * schemas.tf                - confluent_schema resources (latest-version mode). Resources
                                  only carry subject_name/format/schema/schema_reference - no
@@ -137,7 +137,7 @@ Notes:
     Raw payloads are saved under raw/ so you can extend the generated HCL if needed.
   * Kafka Streams internal subjects are skipped by default because they are application internals.
   * This subcommand never writes provider.tf/variables.tf - those are hand-maintained in
-    each stage's own directory (terraform/fat, terraform/prod) and shared with the
+    each stage's own directory (terraform/uat, terraform/prod) and shared with the
     accounts subcommand.
 EOF
 }
@@ -331,8 +331,8 @@ EOF
   echo "  skipped by regex: $skipped_regex_count" >&2
 
   echo >&2
-  echo "Next steps (see $OUT_DIR/README.md if this is terraform/fat or terraform/prod):" >&2
-  echo "  1. (back in scripts/) ./create_tfvars.sh <fat|prod|org> $OUT_DIR" >&2
+  echo "Next steps (see $OUT_DIR/README.md if this is terraform/uat or terraform/prod):" >&2
+  echo "  1. (back in scripts/) ./create_tfvars.sh <uat|prod|org> $OUT_DIR" >&2
   echo "  2. cd $OUT_DIR && terraform init" >&2
   echo "  3. ./import.sh" >&2
   echo "  4. terraform plan -var-file=<env>.tfvars" >&2
@@ -363,7 +363,7 @@ Usage:
 
   # Org-wide scope (e.g. the "cloud-monitoring" service account): no --env-id/--lkc-id/--sr-id,
   # no Kafka flags -> only service accounts + org-level role bindings are generated. These
-  # belong in terraform/org, never terraform/fat or terraform/prod, UNLESS a role binding's
+  # belong in terraform/org, never terraform/uat or terraform/prod, UNLESS a role binding's
   # crn_pattern turns out to target a specific environment/cluster after all - then it
   # belongs in that stage's own directory instead.
   ./tf_importer.sh accounts --name-filter cloud- --out-dir ../terraform/org
@@ -374,7 +374,7 @@ your stage's .env file and most of these flags become optional.
 
 Required (flag or env var):
   --name-filter STRING    Only service accounts whose name contains STRING are exported.
-  --out-dir DIR           Output directory - normally ../terraform/fat, ../terraform/prod,
+  --out-dir DIR           Output directory - normally ../terraform/uat, ../terraform/prod,
                           or ../terraform/org (default ./deployment).
 
 Optional flags (needed to scope role bindings / export topics):
@@ -392,7 +392,7 @@ Optional flags (needed to scope role bindings / export topics):
   --include-internal              Include internal topics (leading "_" or *-changelog/-repartition).
   --topic-regex REGEX              Only export topics matching REGEX.
 
-What it generates, under --out-dir (normally terraform/fat, terraform/prod, or
+What it generates, under --out-dir (normally terraform/uat, terraform/prod, or
 terraform/org - see that directory's README.md):
   * service_accounts.tf        - confluent_service_account resources
   * role_bindings.tf           - confluent_role_binding resources
@@ -706,7 +706,7 @@ EOF
 
   echo >&2
   echo "Next steps (see $OUT_DIR/README.md):" >&2
-  echo "  1. (back in scripts/) ./create_tfvars.sh <fat|prod|org> $OUT_DIR" >&2
+  echo "  1. (back in scripts/) ./create_tfvars.sh <uat|prod|org> $OUT_DIR" >&2
   echo "  2. cd $OUT_DIR && terraform init" >&2
   echo "  3. ./import.sh" >&2
   echo "  4. terraform plan -var-file=<env>.tfvars   # verify crn_pattern diffs before ever applying" >&2

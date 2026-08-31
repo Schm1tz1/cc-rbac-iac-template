@@ -8,7 +8,7 @@ repository.
 A starting-point template for managing a Confluent Cloud Schema Registry, IAM (service
 accounts/RBAC role bindings), and Kafka topics via Terraform, using the `confluentinc/confluent`
 provider. Clone/copy this repo per new customer or project, then bootstrap one standalone
-Terraform root per stage (fat/UAT, prod, dev, ... whatever stages that project needs).
+Terraform root per stage (UAT, prod, dev, ... whatever stages that project needs).
 
 Two top-level directories:
 

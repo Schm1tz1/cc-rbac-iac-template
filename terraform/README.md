@@ -2,7 +2,7 @@
 
 Standalone Confluent Cloud Terraform roots, one per stage - this template ships only
 [`_template/`](_template/README.md), which you copy to bootstrap each real stage
-(`fat`/`prod`/`dev`/whatever a given project needs). This file covers what's common to every
+(`uat`/`prod`/`dev`/whatever a given project needs). This file covers what's common to every
 stage root once you have more than one; each root's own README (copied and adapted from
 `_template/README.md`) covers what's specific to it (cluster IDs, `.env` file, sibling links).
 
@@ -10,7 +10,7 @@ stage root once you have more than one; each root's own README (copied and adapt
 
 * `_template/` - **not a live stage.** Scaffold to copy when bootstrapping a new standalone
   root. See [`_template/README.md`](_template/README.md) for the bootstrap steps.
-* Everything else here (`fat/`, `prod/`, `org/`, ...) is a real, bootstrapped stage - add each
+* Everything else here (`uat/`, `prod/`, `org/`, ...) is a real, bootstrapped stage - add each
   one to this list as you create it.
 
 Each stage is a fully standalone root: its own `versions.tf`/`provider.tf`/`variables.tf` and

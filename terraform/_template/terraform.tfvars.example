@@ -10,7 +10,7 @@
 
 # Confluent Cloud org-level (cloud-scoped) API key - authenticates confluent_service_account
 # and confluent_role_binding. IAM is org-wide, so the SAME key is also used by every other
-# stage directory (fat/prod/org/...) - it is not scoped per environment. Create with:
+# stage directory (uat/prod/org/...) - it is not scoped per environment. Create with:
 #   confluent api-key create --resource cloud
 cloud_api_key    = ""
 cloud_api_secret = ""

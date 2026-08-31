@@ -10,7 +10,7 @@ the one-time bootstrap.
 
 ## Bootstrap a new stage
 
-Replace `<stage>` below with the new directory/env name (e.g. `fat`, `prod`, `dev`, `staging`)
+Replace `<stage>` below with the new directory/env name (e.g. `uat`, `prod`, `dev`, `staging`)
 throughout.
 
 1. **Copy this directory** to the new stage root:

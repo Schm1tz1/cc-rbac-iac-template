@@ -6,21 +6,21 @@ usage() {
 Write a -var-file for terraform/<stage> from whatever SR_*/KAFKA_*/CLOUD_API_* environment
 variables are currently sourced (test.env / prod.env / org.env / a new stage's own .env),
 matching the variables declared in that directory's variables.tf. Works for any stage name,
-not just fat/prod/org - see terraform/_template/README.md for bootstrapping a new one.
+not just uat/prod/org - see terraform/_template/README.md for bootstrapping a new one.
 
 `org` is special-cased, not a fourth environment - it's a standalone directory for the couple
 of resources (the "cloud-monitoring" service account and its org-level role binding) that
-belong to neither the fat nor the prod cluster/environment, so its variables.tf (and the
+belong to neither the uat nor the prod cluster/environment, so its variables.tf (and the
 tfvars this writes for it) has no schema_registry_*/kafka_* fields at all. Every other stage
-name (fat, prod, or a new one) gets the full variable set below. cloud_api_key/cloud_api_secret
-are needed by every stage directory alike (fat and prod each manage their own service
+name (uat, prod, or a new one) gets the full variable set below. cloud_api_key/cloud_api_secret
+are needed by every stage directory alike (uat and prod each manage their own service
 accounts/role bindings too, using the same org-level key) - org.env just happens to be the
 only one with nothing else (no SR_*/KAFKA_*) to set.
 
 Usage:
   ./create_tfvars.sh <stage> [out-dir]
 
-  source ./test.env && ./create_tfvars.sh fat     # writes ../terraform/fat/fat.tfvars
+  source ./test.env && ./create_tfvars.sh uat     # writes ../terraform/uat/uat.tfvars
   source ./prod.env && ./create_tfvars.sh prod    # writes ../terraform/prod/prod.tfvars
   source ./org.env  && ./create_tfvars.sh org     # writes ../terraform/org/org.tfvars
   source ./dev.env  && ./create_tfvars.sh dev     # writes ../terraform/dev/dev.tfvars
@@ -90,4 +90,4 @@ EOF
 fi
 
 echo "Wrote $OUT_FILE" >&2
-[[ -z "${CLOUD_API_KEY:-}" ]] && echo "Note: CLOUD_API_KEY/CLOUD_API_SECRET not set - cloud_api_key/secret written as null; fill in before 'terraform apply' (confluent api-key create --resource cloud). This same key is needed in fat/fat.tfvars, prod/prod.tfvars, and org/org.tfvars alike - it's org-scoped, not environment-scoped." >&2
+[[ -z "${CLOUD_API_KEY:-}" ]] && echo "Note: CLOUD_API_KEY/CLOUD_API_SECRET not set - cloud_api_key/secret written as null; fill in before 'terraform apply' (confluent api-key create --resource cloud). This same key is needed in uat/uat.tfvars, prod/prod.tfvars, and org/org.tfvars alike - it's org-scoped, not environment-scoped." >&2
