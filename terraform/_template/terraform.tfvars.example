@@ -1,0 +1,29 @@
+# Template for this directory's -var-file (<stage>.tfvars).
+#
+# Generate automatically from an already-sourced scripts/<stage>.env:
+#
+#   source ../../scripts/<stage>.env && ../../scripts/create_tfvars.sh <stage> ./
+#
+# Then:
+#
+#   terraform apply -var-file=<stage>.tfvars
+
+# Confluent Cloud org-level (cloud-scoped) API key - authenticates confluent_service_account
+# and confluent_role_binding. IAM is org-wide, so the SAME key is also used by every other
+# stage directory (fat/prod/org/...) - it is not scoped per environment. Create with:
+#   confluent api-key create --resource cloud
+cloud_api_key    = ""
+cloud_api_secret = ""
+
+# This environment's Schema Registry cluster - omit if this stage has no SR cluster of its
+# own (see variables.tf).
+schema_registry_id            = ""
+schema_registry_rest_endpoint = ""
+schema_registry_api_key       = ""
+schema_registry_api_secret    = ""
+
+# This environment's Kafka cluster - omit if this stage has no Kafka cluster of its own.
+kafka_id            = ""
+kafka_rest_endpoint = ""
+kafka_api_key       = ""
+kafka_api_secret    = ""
