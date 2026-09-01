@@ -323,6 +323,8 @@ EOF
   echo "  $IMPORT_FILE" >&2
   echo "  $OUT_DIR/schemas/" >&2
   echo "  $OUT_DIR/raw/" >&2
+  echo "  (raw/ is reference only - not read by any generated .tf. Once you've confirmed" >&2
+  echo "   terraform plan/apply is clean, you can delete it manually - not removed automatically)" >&2
 
   echo >&2
   echo "Summary:" >&2
@@ -691,6 +693,8 @@ EOF
   echo "  $IMPORT_FILE" >&2
   echo "  $OUT_DIR/raw/" >&2
   echo "  (README.md is hand-maintained per-directory - not regenerated here)" >&2
+  echo "  (raw/ is reference only - not read by any generated .tf. Once you've confirmed" >&2
+  echo "   terraform plan/apply is clean, you can delete it manually - not removed automatically)" >&2
 
   echo >&2
   echo "Summary:" >&2
