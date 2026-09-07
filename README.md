@@ -60,6 +60,47 @@ secrets in plaintext once filled in. `.gitignore` already excludes `*.env`, `*.t
 `*.tfstate*`, and `.terraform/` - keep it that way in any repo bootstrapped from this template,
 and never paste their contents into commits, PRs, issues, or external services.
 
+## Local Terraform provider mirror
+
+If `terraform init` is slow or rate-limited across the multiple stage roots in this repo, build a
+local filesystem mirror from providers you've already downloaded and point Terraform at it first,
+with the public registry as fallback for anything not yet mirrored:
+
+```bash
+# Build a mirror from every stage's .terraform/providers cache
+MIRROR_DIR="$HOME/tf-mirror"
+mkdir -p "$MIRROR_DIR"
+for proj in terraform/*/; do
+  [ -d "$proj/.terraform/providers" ] && cp -rn "$proj/.terraform/providers/"* "$MIRROR_DIR"/
+done
+
+# Or, for a complete multi-platform mirror instead of "whatever's in my cache":
+terraform providers mirror -platform=linux_amd64 -platform=darwin_arm64 "$MIRROR_DIR"
+```
+
+Then in `~/.terraformrc` (path must be absolute, `~` is not expanded):
+
+```hcl
+provider_installation {
+  filesystem_mirror {
+    path    = "/home/you/tf-mirror"
+    include = ["registry.terraform.io/*/*"]
+  }
+  direct {
+    exclude = ["registry.terraform.io/*/*"]
+  }
+}
+```
+
+With this config, a provider/version missing from the mirror errors immediately rather than
+falling back to the network - re-run the mirror step above whenever a stage needs a new provider
+or version. To allow automatic fallback for anything not explicitly mirrored instead, scope
+`include` to specific providers and give `direct {}` no `exclude`.
+
+Verify with `TF_LOG=info TF_CLI_CONFIG_FILE=~/.terraformrc terraform init` (after removing
+`.terraform/`/`.terraform.lock.hcl`) and check the log for filesystem-mirror reads instead of
+network fetches.
+
 ## Architecture notes
 
 * Each stage is a **fully standalone Terraform root** with its own `versions.tf`/`provider.tf`/
